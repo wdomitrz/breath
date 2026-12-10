@@ -298,6 +298,36 @@ fn the_shell_is_accessible_and_honours_the_original_media_queries() {
     );
 }
 
+/// A bare `vh` unit is the *large* viewport: on a phone whose URL bar is up it
+/// is taller than the visible screen, so a `min-height: 100vh` page and shell
+/// grew tens of pixels past what the reader could see — the session panel and
+/// the sound button under the browser chrome. Both are `100dvh` now, and this
+/// refuses the bare unit's return. Asserted against the stylesheet, comments
+/// stripped, so prose about the rule cannot trip it.
+#[test]
+fn the_shell_sizes_heights_by_the_visible_viewport() {
+    let style = style_of(&shell());
+    let mut stripped = String::with_capacity(style.len());
+    let mut rest = style.as_str();
+    while let Some((head, tail)) = rest.split_once("/*") {
+        stripped.push_str(head);
+        match tail.split_once("*/") {
+            Some((_, after)) => rest = after,
+            None => break,
+        }
+    }
+    stripped.push_str(rest);
+    assert!(
+        !stripped.replace("dvh", "").replace("svh", "").contains("vh"),
+        "a bare vh unit sizes against the large viewport and can grow past the \
+         visible screen once the URL bar is up; write dvh (or svh)"
+    );
+    assert!(
+        shell().contains("interactive-widget=resizes-content"),
+        "the keyboard must shrink the viewport, not cover the controls"
+    );
+}
+
 /// The site is mounted under an arbitrary prefix, so every URL in it is
 /// relative. One build, any subdirectory.
 #[test]

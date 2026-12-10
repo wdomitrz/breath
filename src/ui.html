@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <!-- The description is read by search engines and shown as the link text's
          blurb, so it is written for someone deciding whether to open the page.
          "PWA" is a term for developers and installers, not for the people this
@@ -87,7 +87,7 @@
       }
 
       body {
-        min-height: 100vh;
+        min-height: 100dvh;
         margin: 0 auto;
         max-width: 46rem;
         padding: 0 .75rem;
@@ -133,7 +133,7 @@
          column of controls reads better narrow than spread to the full measure. */
       .app-shell {
         width: min(100%, 34rem);
-        min-height: 100vh;
+        min-height: 100dvh;
         margin: 0 auto;
         display: grid;
         gap: 16px;
@@ -421,6 +421,80 @@
       @media (max-width: 430px) {
         .pattern-inputs {
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+
+      /* A short screen is not a licence to scroll a pacer: the ring, the phase
+         word and the sound control are the session, and they fit any phone's
+         height once the column stops reserving desktop-sized air. The session
+         panel may still scroll on a shorter-than-phone view — a keyboard over
+         the duration inputs, a folded landscape — which is what scrolling is
+         for; the pacer itself never leaves the top of the viewport.
+
+         Height, not width: the URL bar is what steals the height, and the dvh
+         units above already track it. This query sits after the max-width one
+         it shares elements with — a media-query override placed mid-file loses
+         to the later base rule, which is a trap this family has already paid
+         for. The ring is cut by `34dvh`, so it re-fits when the bar or the
+         keyboard lands instead of holding a size measured from a taller
+         screen. */
+      @media (max-height: 760px) {
+        .app-shell {
+          padding: 6px 0;
+          gap: 8px;
+          /* The shell is exactly the screen now, not at least the screen: a
+             `min-height` grid grows past the viewport with its content, which
+             is the overflow this query exists to stop. Two rows — the title
+             takes what it needs, the pacer takes the rest and may shrink. */
+          height: 100dvh;
+          grid-template-rows: auto minmax(0, 1fr);
+          /* The base rule centres each child in its row, which lets a child
+             keep its content height and spill out of a row smaller than it —
+             the spill *was* the overflow. Stretching makes the pacer exactly
+             its row, and its own flex column takes the squeeze from there. */
+          align-items: stretch;
+        }
+
+        /* The session keeps its size and the settings panel is the part that
+           gives: `.min-height: 0` on the pacer lets it truncate instead of
+           pushing the page taller, and `overflow-y: auto` on .metrics turns
+           that truncation into a scroll inside the panel. A keyboard over the
+           inputs or a folded landscape therefore never pushes the sound button
+           under the browser chrome — ring, phase word and control stay put. */
+        .pacer {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          padding-top: 0;
+          min-height: 0;
+          min-width: 0;
+        }
+
+        .breath-stage {
+          min-height: 0;
+          flex: none;
+        }
+
+        .breath-ring {
+          width: min(60vw, 240px, 34dvh);
+        }
+
+        .phase-label,
+        .validation-message,
+        .sound-button {
+          flex: none;
+        }
+
+        .metrics {
+          flex: 0 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          gap: 8px;
+        }
+
+        .metrics > div {
+          padding: 6px 10px 8px;
         }
       }
 
